@@ -10,6 +10,14 @@
     "thumbImage": "https://raw.githubusercontent.com/p1zzm1ssile/Jellyfin-animated-posters/main/Jellyfin.Plugin.MedicPosters/thumb.png",
     "versions": [
       {
+        "version": "1.4.6.0",
+        "changelog": "### Fixed\n- **Picking an episode for a series moment.** A series kept in more than one folder (for example a show that a download tool put in a second root folder) showed only some of its episodes, or none, so the episode list could stay on \"A random episode\". Its episodes are now found in every folder, for the episode list and for random moments. A series whose episodes are all streams (.strm files or web addresses) now says it has no episodes to pick, and the list says when it is still loading.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/p1zzm1ssile/Jellyfin-animated-posters/releases/download/posters-v1.4.6/MedicPosters-v1.4.6.zip",
+        "checksum": "72c34eca197d5088136bd42714b774b9",
+        "timestamp": "2026-12-13T18:33:55Z"
+      },
+      {
         "version": "1.4.5.0",
         "changelog": "### Added\n- **New films and series get a poster within minutes.** Once nothing new has been added for 10 minutes, each new film, series or video gets its poster, and so does a series whose first episodes have just arrived, instead of waiting for the nightly run. More than 25 at once, such as a new library's first scan, are left to the nightly run. It's on by default; untick **New films and series** under Posters to turn it off.\n\n### Fixed\n- **No more fighting over library covers with Jellyfin Animated Posters.** With both plugins installed, each replaced the other's library covers, and Jellyfin Animated Posters pinned the library whenever its cover was changed from outside. Animated Film Posters now leaves library covers to Jellyfin Animated Posters while it's installed and enabled: the cover buttons are off and the page says why. Posters are made as usual.\n- **The catalogue address in the README** had a typo (`Jellfin`). It worked through a redirect, but the right address is now shown.",
         "targetAbi": "12.0.0.0",
