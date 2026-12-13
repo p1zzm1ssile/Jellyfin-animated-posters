@@ -281,13 +281,31 @@ public class PosterService
         return Math.Round(runtimeSeconds is > 0 ? Math.Min(start, Math.Max(0, runtimeSeconds.Value - momentSeconds)) : start, 2);
     }
 
-    private IReadOnlyList<BaseItem> Episodes(Series series) => _libraryManager.GetItemList(new InternalItemsQuery
+    // A series' episodes. Jellyfin shows a series kept in more than one folder as one series, while each folder's
+    // episodes belong to their own folder's series item, so the episodes are found by the key those share as well as
+    // by the series itself.
+    private IReadOnlyList<BaseItem> Episodes(Series series)
     {
-        IncludeItemTypes = new[] { BaseItemKind.Episode },
-        AncestorIds = new[] { series.Id },
-        Recursive = true,
-        IsVirtualItem = false
-    });
+        var found = _libraryManager.GetItemList(new InternalItemsQuery
+        {
+            IncludeItemTypes = new[] { BaseItemKind.Episode },
+            AncestorIds = new[] { series.Id },
+            Recursive = true,
+            IsVirtualItem = false
+        }).ToList();
+        if (series.PresentationUniqueKey is { Length: > 0 } key)
+        {
+            found.AddRange(_libraryManager.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = new[] { BaseItemKind.Episode },
+                SeriesPresentationUniqueKey = key,
+                Recursive = true,
+                IsVirtualItem = false
+            }));
+        }
+
+        return found.DistinctBy(e => e.Id).ToList();
+    }
 
     // A moment from each of up to spec.Moments readable videos, in random order.
     private static List<Clip> OneMomentEach(IEnumerable<BaseItem> videos, PosterSpec spec)
