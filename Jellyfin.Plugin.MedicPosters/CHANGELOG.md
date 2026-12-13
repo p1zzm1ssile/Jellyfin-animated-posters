@@ -3,6 +3,11 @@
 All notable changes to Animated Film Posters (called Medic Posters until 1.3.2) are recorded here. The newest version is at the top.
 Jellyfin Animated Posters, the library covers plugin in this repository, has its own changelog.
 
+## [1.4.6] – 2026-12-13
+
+### Fixed
+- **Picking an episode for a series moment.** A series kept in more than one folder (for example a show that a download tool put in a second root folder) showed only some of its episodes, or none, so the episode list could stay on "A random episode". Its episodes are now found in every folder, for the episode list and for random moments. A series whose episodes are all streams (.strm files or web addresses) now says it has no episodes to pick, and the list says when it is still loading.
+
 ## [1.4.5] – 2026-11-10
 
 ### Added

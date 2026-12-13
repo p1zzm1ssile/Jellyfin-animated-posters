@@ -887,7 +887,14 @@
                     }
                     pick.value = m.itemId;
                     pick.disabled = true;
+                    random.textContent = 'A random episode (loading the episodes…)';
                     loadEpisodes(seriesId).then(function (episodes) {
+                        random.textContent = 'A random episode';
+                        // A series whose episodes are all streams (.strm or web addresses) or missing has none to offer.
+                        if (!episodes.length && m.itemId === seriesId) {
+                            random.textContent = 'No episodes to pick: none is a video file on this server';
+                            return;
+                        }
                         const chosen = pick.value;
                         while (pick.options.length > 1) pick.remove(1);
                         episodes.forEach(function (e) { const o = el('option', null, e.episode || e.name); o.value = e.id; pick.appendChild(o); });
