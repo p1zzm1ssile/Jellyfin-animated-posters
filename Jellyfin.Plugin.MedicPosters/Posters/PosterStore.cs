@@ -84,11 +84,50 @@ public class PosterState
     public Dictionary<Guid, PosterFailure> Failures { get; set; } = new();
 
     public RunSummary? LastRun { get; set; }
+
+    /// <summary>The theme songs it made, by film or series.</summary>
+    public Dictionary<Guid, ThemeSongRecord> ThemeSongs { get; set; } = new();
+
+    /// <summary>Films and series a theme song couldn't be made for, and why.</summary>
+    public Dictionary<Guid, PosterFailure> ThemeFailures { get; set; } = new();
+
+    public RunSummary? LastThemeRun { get; set; }
+}
+
+/// <summary>A theme song Animated Film Posters wrote into a title's folder, so it can be told from yours and taken away again.</summary>
+public class ThemeSongRecord
+{
+    public Guid ItemId { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>Where it was written: theme.mp3 in the film's or series' folder.</summary>
+    public string Path { get; set; } = string.Empty;
+
+    /// <summary>Its SHA-256, so a theme.mp3 you put there yourself later is never touched.</summary>
+    public string Sha256 { get; set; } = string.Empty;
+
+    public long Bytes { get; set; }
+
+    public DateTime MadeUtc { get; set; }
+
+    /// <summary>The film or episode it was cut from.</summary>
+    public Guid SourceId { get; set; }
+
+    public string? SourceName { get; set; }
+
+    /// <summary>Where in that video it starts, and how long it is, in seconds.</summary>
+    public double Start { get; set; }
+
+    public double Seconds { get; set; }
+
+    /// <summary>"intro", "credits", "end" or "picked": where the time came from, shown on the page.</summary>
+    public string From { get; set; } = string.Empty;
 }
 
 /// <summary>
 /// Keeps the posters (one GIF per film) and a record of what each film had before, under the server's
-/// data folder, in medic-posters/. Nothing is written into your media folders.
+/// data folder, in medic-posters/. Only theme songs, when they are switched on, are written into your media folders.
 /// </summary>
 public class PosterStore
 {
@@ -114,6 +153,12 @@ public class PosterStore
     public string PosterPath(Guid itemId) => Path.Combine(_root, "posters", itemId.ToString("N") + ".gif");
 
     public string PreviewPath => Path.Combine(_root, "preview.gif");
+
+    /// <summary>The theme song preview, made without changing anything.</summary>
+    public string ThemePreviewPath => Path.Combine(_root, "theme-preview.mp3");
+
+    /// <summary>Where a theme song is made before it's copied into the title's folder.</summary>
+    public string ThemeWorkFolder => Path.Combine(_root, "themes");
 
     /// <summary>Whether a path is one of Animated Film Posters' own posters.</summary>
     public bool IsOurs(string? path) =>

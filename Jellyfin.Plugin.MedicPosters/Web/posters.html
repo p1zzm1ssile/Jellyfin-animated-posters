@@ -212,6 +212,21 @@
                     <p id="po-cover-size" class="po-small"></p>
                 </fieldset>
                 <fieldset>
+                    <legend>Theme songs</legend>
+                    <label class="po-check"><input type="checkbox" id="po-themes-on"> <span><strong>Make theme songs</strong> and put each one in its film's or series' folder as <code>theme.mp3</code> <span class="po-muted po-small">(the only thing written into your media folders; a theme song that's there already is kept)</span></span></label>
+                    <label class="po-check"><input type="checkbox" id="po-themes-films"> Films <span class="po-muted po-small">(from the start of the end credits, which is usually the score)</span></label>
+                    <label class="po-check"><input type="checkbox" id="po-themes-series"> Series <span class="po-muted po-small">(their opening titles music, all of it, up to 90 seconds)</span></label>
+                    <label class="po-field"><span>Length for films</span>
+                        <select id="po-themes-seconds" class="po-input">
+                            <option value="15">15 seconds</option>
+                            <option value="20">20 seconds</option>
+                            <option value="30">30 seconds</option>
+                            <option value="45">45 seconds</option>
+                            <option value="60">1 minute</option>
+                        </select>
+                    </label>
+                </fieldset>
+                <fieldset>
                     <legend>Your own text and moments</legend>
                     <p class="po-muted po-small">Give a library's cover or a title's poster its own text, and pick the films and moments it's cut from. A library of streams, such as IPTV, can take its cover from another library's films and still show its own name, or any text you like.</p>
                     <label class="po-field"><span>Library cover</span>
@@ -253,6 +268,56 @@
                 </div>
                 <p class="po-muted po-small">Changed settings apply to new posters. To see one straight away, use <strong>Preview it</strong> and then <strong>Use this one</strong>. Press <strong>Make all posters again</strong> or <strong>Make all covers again</strong> to redo the ones already made.</p>
             </form>
+
+            <!-- Theme songs -->
+            <section class="po-card" id="po-themes-card">
+                <h3 class="po-h3">Theme songs</h3>
+                <p class="po-muted po-small">Jellyfin plays a title's theme song on its page in the website, Jellyfin Desktop and Android TV, for anyone who has <strong>Theme songs</strong> switched on under their own Settings → Display. Switch them on under Settings below and save, then make them here. Each one takes a second or two of processor time and about half a megabyte.</p>
+                <p id="po-themes-summary" class="po-big" aria-live="polite"></p>
+                <p id="po-themes-lastrun" class="po-muted po-small"></p>
+                <div id="po-themes-progress" hidden>
+                    <p id="po-themes-progress-text" class="po-small"></p>
+                    <div class="po-bar"><span id="po-themes-progress-bar" style="width:0%"></span></div>
+                </div>
+                <div class="po-row">
+                    <button type="button" id="po-themes-run" class="po-btn po-btn-accent">Make theme songs now</button>
+                    <button type="button" id="po-themes-redo" class="po-btn po-btn-plain">Make all theme songs again</button>
+                    <button type="button" id="po-themes-stop" class="po-btn po-btn-plain" hidden>Stop</button>
+                    <button type="button" id="po-themes-remove-all" class="po-btn po-btn-danger">Take away all theme songs</button>
+                </div>
+                <div id="po-themes-confirm" class="po-confirm" hidden>
+                    <p>Delete every <code>theme.mp3</code> Animated Film Posters made? Theme songs you added yourself stay.</p>
+                    <div class="po-row">
+                        <button type="button" id="po-themes-confirm-yes" class="po-btn po-btn-danger">Take them away</button>
+                        <button type="button" id="po-themes-confirm-no" class="po-btn po-btn-plain">Cancel</button>
+                    </div>
+                </div>
+                <h4 class="po-h4" style="margin-top:14px">Try one</h4>
+                <label class="po-field"><span>Film or series</span>
+                    <input id="po-themes-search" class="po-input" type="search" placeholder="Type a film or series" autocomplete="off">
+                </label>
+                <label class="po-field" id="po-themes-episode-row" hidden><span>Episode</span>
+                    <select id="po-themes-episode" class="po-input po-episode"></select>
+                </label>
+                <label class="po-field"><span>Start at</span>
+                    <input id="po-themes-start" class="po-input po-at" type="text" placeholder="0:00" autocomplete="off">
+                    <span class="po-muted po-small">Leave empty for where it would cut it from, or type a time such as <code>1:52:30</code>.</span>
+                </label>
+                <div class="po-row">
+                    <button type="button" id="po-themes-preview" class="po-btn po-btn-accent">Preview the theme song</button>
+                    <button type="button" id="po-themes-use" class="po-btn po-btn-plain" hidden>Use this one</button>
+                </div>
+                <p id="po-themes-info" class="po-small" aria-live="polite"></p>
+                <audio id="po-themes-audio" controls hidden></audio>
+                <p id="po-themes-note" class="po-note" aria-live="polite"></p>
+                <h4 class="po-h4" style="margin-top:14px">Latest theme songs</h4>
+                <ul id="po-themes-recent" class="po-list"></ul>
+                <p id="po-themes-recent-empty" class="po-muted po-small" hidden>No theme songs made yet.</p>
+                <div id="po-themes-failures-box" hidden>
+                    <h4 class="po-h4" style="margin-top:14px">Without a theme song</h4>
+                    <ul id="po-themes-failures" class="po-list"></ul>
+                </div>
+            </section>
 
             <!-- Recent posters -->
             <section class="po-card">
@@ -309,7 +374,7 @@
         #MedicPostersPage .po-form legend { padding: 0 6px; font-weight: 600; }
         #MedicPostersPage .po-form fieldset p { margin: 0 0 8px; }
         #MedicPostersPage .po-check { display: flex; gap: 8px; align-items: center; cursor: pointer; margin: 6px 0; }
-        #MedicPostersPage .po-check input { width: 18px; height: 18px; accent-color: #00a4dc; }
+        #MedicPostersPage .po-check input { width: 18px; height: 18px; accent-color: #00a4dc; flex: none; }
         #MedicPostersPage .po-field { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
         #MedicPostersPage .po-field > span:first-child { min-width: 110px; }
         #MedicPostersPage .po-input { background: #15171b; color: #fff; border: 1px solid #3a3e46; border-radius: 6px; padding: 7px 10px; font: inherit; min-height: 38px; }
@@ -430,6 +495,10 @@
                     setSelect('po-cover-colours', s.coverColours);
                     fillStyle('po-', s.font, s.textSize, s.textPosition, s.textShadow, s.darkBand, s.fadeBetween, s.fadeEnd, s.fadeTenths);
                     fillStyle('po-cover-', s.coverFont, s.coverTextSize, s.coverTextPosition, s.coverTextShadow, s.coverDarkBand, s.coverFadeBetween, s.coverFadeEnd, s.coverFadeTenths);
+                    $('po-themes-on').checked = !!s.makeThemeSongs;
+                    $('po-themes-films').checked = s.themeSongsForFilms !== false;
+                    $('po-themes-series').checked = s.themeSongsForSeries !== false;
+                    setSelect('po-themes-seconds', s.themeSeconds || 30);
                     custom = (s.custom || []).map(function (c) {
                         return { itemId: c.itemId, title: c.title || '', sourceLibraryId: c.sourceLibraryId || '', moments: (c.moments || []).map(function (m) { return { itemId: m.itemId, start: m.start }; }) };
                     });
@@ -498,6 +567,10 @@
                         coverFadeBetween: $('po-cover-fade-between').checked,
                         coverFadeEnd: $('po-cover-fade-end').checked,
                         coverFadeTenths: num('po-cover-fade-length'),
+                        makeThemeSongs: $('po-themes-on').checked,
+                        themeSongsForFilms: $('po-themes-films').checked,
+                        themeSongsForSeries: $('po-themes-series').checked,
+                        themeSeconds: num('po-themes-seconds'),
                         custom: custom.filter(hasContent).map(function (c) {
                             return { itemId: c.itemId, title: c.title.trim() || null, sourceLibraryId: c.sourceLibraryId || null, moments: c.moments };
                         })
@@ -636,10 +709,12 @@
 
                 function load(firstLoad) {
                     clearTimeout(timer);
-                    return getJson('Status').then(function (s) {
+                    return Promise.all([getJson('Status'), getJson('ThemeSongs/Status').catch(function () { return null; })]).then(function (both) {
+                        const s = both[0];
                         showError('');
                         render(s, firstLoad === true);
-                        if (s.running && !page._poHidden) timer = setTimeout(load, REFRESH_MS);
+                        if (both[1]) renderThemes(both[1]);
+                        if ((s.running || (both[1] && both[1].running)) && !page._poHidden) timer = setTimeout(load, REFRESH_MS);
                     }).catch(function () {
                         showError('Animated Film Posters didn’t answer. Refresh the page, or check that the plugin is running under Dashboard → Plugins.');
                     });
@@ -1179,6 +1254,194 @@
                 $('po-preview').addEventListener('click', function () { preview('poster'); });
                 $('po-preview-cover').addEventListener('click', function () { preview('cover'); });
 
+                // Theme songs
+                let themesStatus = null, themeUrl = null;
+                const themeMatches = [];
+                const fromText = { intro: 'opening titles', credits: 'end credits', end: 'near the end', picked: 'picked by hand' };
+
+                function themeNote(text, ok) {
+                    const n = $('po-themes-note');
+                    n.textContent = text || '';
+                    n.className = 'po-note' + (text ? (ok ? ' ok' : ' bad') : '');
+                }
+
+                function songText(r) {
+                    return (fromText[r.from] || r.from) + (r.sourceName && r.sourceName !== r.title ? ', ' + r.sourceName : '')
+                        + ', ' + clock(r.start) + ' for ' + Math.round(r.seconds) + ' s';
+                }
+
+                // The audio needs the admin's sign-in, which an <audio> can't send, so it's fetched here.
+                function play(path) {
+                    return fetch(ApiClient.getUrl('MedicPosters/' + path), {
+                        headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' },
+                        cache: 'no-store'
+                    }).then(function (res) {
+                        if (!res.ok) throw new Error('not found');
+                        return res.blob();
+                    }).then(function (blob) {
+                        const audio = $('po-themes-audio');
+                        if (themeUrl) URL.revokeObjectURL(themeUrl);
+                        themeUrl = URL.createObjectURL(blob);
+                        audio.src = themeUrl;
+                        audio.hidden = false;
+                        return audio.play().catch(function () { });
+                    });
+                }
+
+                function renderThemes(t) {
+                    themesStatus = t;
+                    const on = status && status.settings && status.settings.makeThemeSongs;
+                    $('po-themes-summary').textContent = !on
+                        ? 'Theme songs are off. Switch them on under Settings and save.'
+                        : t.titles === 0 ? 'No films or series to make theme songs for.'
+                        : t.made + ' of ' + t.titles + ' films and series have a theme song from Animated Film Posters' + (t.bytes ? ' (' + kb(t.bytes) + ' in all).' : '.');
+                    const last = t.lastRun;
+                    $('po-themes-lastrun').textContent = last && last.finishedUtc
+                        ? 'Last run ' + when(last.finishedUtc) + ': ' + last.made + ' made, ' + last.failed + ' couldn’t be made' + (last.cancelled ? ' (stopped)' : '') + '.'
+                        : '';
+                    $('po-themes-progress').hidden = !t.running;
+                    $('po-themes-stop').hidden = !t.running || !!(t.progress && t.progress.kind === 'themes-remove');
+                    $('po-themes-run').disabled = t.running || !on;
+                    $('po-themes-redo').disabled = t.running || !on;
+                    $('po-themes-remove-all').disabled = t.running || t.made === 0;
+                    if (t.running) {
+                        const p = t.progress;
+                        $('po-themes-progress-text').textContent = p
+                            ? (p.kind === 'themes-remove' ? 'Taking away: ' : 'Making: ') + p.done + ' of ' + p.total + (p.current ? ' (' + p.current + ')' : '') + timeLeft(p.secondsLeft)
+                            : 'Starting…';
+                        $('po-themes-progress-bar').style.width = (p && p.total ? Math.round(100 * p.done / p.total) : 0) + '%';
+                    }
+
+                    const list = $('po-themes-recent');
+                    list.textContent = '';
+                    $('po-themes-recent-empty').hidden = t.recent.length > 0;
+                    t.recent.forEach(function (r) {
+                        const li = el('li', 'po-row po-row-tight');
+                        const listen = el('button', 'po-btn po-btn-plain po-btn-small', 'Play');
+                        listen.type = 'button';
+                        listen.title = 'Play the theme song of ' + r.title;
+                        listen.addEventListener('click', function () {
+                            play('ThemeSongs/Audio/' + r.itemId).catch(function () { themeNote('That theme song couldn’t be played.', false); });
+                        });
+                        li.appendChild(listen);
+                        const text = el('span');
+                        text.appendChild(el('strong', null, r.title));
+                        text.appendChild(el('span', 'po-muted', ' ' + songText(r)));
+                        li.appendChild(text);
+                        const away = el('button', 'po-btn po-btn-plain po-btn-small', 'Take away');
+                        away.type = 'button';
+                        away.title = 'Delete the theme song of ' + r.title;
+                        away.addEventListener('click', function () {
+                            away.disabled = true;
+                            post('ThemeSongs/Remove/' + r.itemId).then(function () { load(); }).catch(function () {
+                                away.disabled = false;
+                                themeNote('That theme song wasn’t taken away. Try again.', false);
+                            });
+                        });
+                        li.appendChild(away);
+                        list.appendChild(li);
+                    });
+
+                    const failures = $('po-themes-failures');
+                    failures.textContent = '';
+                    $('po-themes-failures-box').hidden = t.failures.length === 0;
+                    t.failures.forEach(function (f) {
+                        const li = el('li');
+                        li.appendChild(el('strong', null, f.title));
+                        li.appendChild(document.createTextNode(': ' + f.reason));
+                        failures.appendChild(li);
+                    });
+                }
+
+                function runThemes(redoAll) {
+                    themeNote('');
+                    post('ThemeSongs/Run' + (redoAll ? '?redoAll=true' : '')).then(function () {
+                        themeNote(redoAll ? 'Making every theme song again.' : 'Making theme songs for the films and series that don’t have one.', true);
+                        setTimeout(load, 1000);
+                    }).catch(function () {
+                        themeNote('Theme songs are off, already being made, or the task couldn’t start.', false);
+                        load();
+                    });
+                }
+
+                $('po-themes-run').addEventListener('click', function () { runThemes(false); });
+                $('po-themes-redo').addEventListener('click', function () { runThemes(true); });
+                $('po-themes-stop').addEventListener('click', function () {
+                    post('ThemeSongs/Stop').then(function () { themeNote('Stopping.', true); setTimeout(load, 1500); })
+                        .catch(function () { themeNote('It didn’t stop. Try again.', false); });
+                });
+                $('po-themes-remove-all').addEventListener('click', function () { $('po-themes-confirm').hidden = false; });
+                $('po-themes-confirm-no').addEventListener('click', function () { $('po-themes-confirm').hidden = true; });
+                $('po-themes-confirm-yes').addEventListener('click', function () {
+                    $('po-themes-confirm').hidden = true;
+                    themeNote('Taking the theme songs away. It carries on even if you leave this page.', true);
+                    setTimeout(load, 1000);
+                    post('ThemeSongs/RemoveAll', {}, true).then(function (r) {
+                        themeNote('Took away ' + r.removed + ' theme song' + (r.removed === 1 ? '' : 's') + '.', true);
+                        load();
+                    }).catch(function () {
+                        load().then(function () {
+                            themeNote(themesStatus && themesStatus.running ? 'Still taking them away. This page shows how far it’s got.' : 'They weren’t taken away. Stop any run that’s going, then try again.', !!(themesStatus && themesStatus.running));
+                        });
+                    });
+                });
+
+                // Picking a series offers its episodes, to cut its theme from one of them at a time you type.
+                let themePick = null;
+                function themeTitle() {
+                    const t = typed($('po-themes-search'), themeMatches);
+                    themePick = t || null;
+                    const row = $('po-themes-episode-row');
+                    const select = $('po-themes-episode');
+                    select.textContent = '';
+                    row.hidden = true;
+                    $('po-themes-use').hidden = true;
+                    if (!t || !t.series) return;
+                    select.appendChild(el('option', null, 'Where it would cut it from')).value = '';
+                    row.hidden = false;
+                    getJson('Episodes?seriesId=' + t.id).then(function (episodes) {
+                        episodes.forEach(function (e) { select.appendChild(el('option', null, e.episode || e.name)).value = e.id; });
+                    }).catch(function () { });
+                }
+                pickFromList($('po-themes-search'), false, themeTitle, into(themeMatches));
+                $('po-themes-search').addEventListener('change', themeTitle);
+
+                $('po-themes-preview').addEventListener('click', function () {
+                    themeTitle();
+                    const t = themePick;
+                    const info = $('po-themes-info');
+                    $('po-themes-use').hidden = true;
+                    themeNote('');
+                    if (!t) { info.textContent = 'Pick a film or series from the list first.'; return; }
+                    const startText = $('po-themes-start').value.trim();
+                    const start = startText ? seconds(startText) : null;
+                    if (startText && start === null) { info.textContent = 'Type the start as a time, such as 1:52:30.'; return; }
+                    const episode = t.series ? $('po-themes-episode').value : '';
+                    if (t.series && start !== null && !episode) { info.textContent = 'Pick the episode the time is in.'; return; }
+                    const button = this;
+                    button.disabled = true;
+                    info.textContent = 'Making a theme song…';
+                    post('ThemeSongs/Preview', { itemId: t.id, sourceId: episode || (start !== null ? t.id : null), start: start, seconds: num('po-themes-seconds') }, true).then(function (r) {
+                        if (!r.ok) { info.textContent = (r.title ? r.title + ': ' : '') + r.error; return null; }
+                        info.textContent = r.title + ': ' + songText(r.song) + ', ' + kb(r.song.bytes);
+                        $('po-themes-use').hidden = false;
+                        return play('ThemeSongs/Preview/Audio');
+                    }).catch(function () { info.textContent = 'The preview couldn’t be made. Try again.'; })
+                        .then(function () { button.disabled = false; });
+                });
+
+                $('po-themes-use').addEventListener('click', function () {
+                    const use = this;
+                    use.disabled = true;
+                    post('ThemeSongs/Preview/Use', {}, true).then(function (r) {
+                        if (!r.ok) { themeNote(r.error, false); return; }
+                        use.hidden = true;
+                        themeNote('Using it as the theme song of ' + r.title + '.', true);
+                        load();
+                    }).catch(function () { themeNote('It wasn’t used. Try again.', false); })
+                        .then(function () { use.disabled = false; });
+                });
+
                 $('po-form').addEventListener('submit', function (e) {
                     e.preventDefault();
                     const body = formSettings();
@@ -1193,7 +1456,11 @@
                     });
                 });
 
-                page._poStop = function () { clearTimeout(timer); };
+                page._poStop = function () {
+                    clearTimeout(timer);
+                    const audio = $('po-themes-audio');
+                    if (audio) audio.pause();
+                };
                 return load;
             }
 

@@ -94,6 +94,10 @@ public class PostersController : ControllerBase
                 coverFadeEnd = config.CoverFadeEnd,
                 coverFadeTenths = config.CoverFadeTenths,
                 coverActionMoments = config.CoverActionMoments,
+                makeThemeSongs = config.MakeThemeSongs,
+                themeSongsForFilms = config.ThemeSongsForFilms,
+                themeSongsForSeries = config.ThemeSongsForSeries,
+                themeSeconds = config.ThemeSeconds,
                 custom = config.Custom
             },
             fonts = PosterFonts.All.Select(f => new { key = f.Key, label = f.Label }),
@@ -204,6 +208,10 @@ public class PostersController : ControllerBase
         c.CoverFadeEnd = request.CoverFadeEnd ?? c.CoverFadeEnd;
         c.CoverFadeTenths = Math.Clamp(request.CoverFadeTenths ?? c.CoverFadeTenths, 1, 10);
         c.CoverActionMoments = request.CoverActionMoments ?? c.CoverActionMoments;
+        c.MakeThemeSongs = request.MakeThemeSongs ?? c.MakeThemeSongs;
+        c.ThemeSongsForFilms = request.ThemeSongsForFilms ?? c.ThemeSongsForFilms;
+        c.ThemeSongsForSeries = request.ThemeSongsForSeries ?? c.ThemeSongsForSeries;
+        c.ThemeSeconds = Math.Clamp(request.ThemeSeconds ?? c.ThemeSeconds, 15, 60);
         if (request.Custom is not null)
         {
             c.Custom = Custom(request.Custom, known);
@@ -467,6 +475,14 @@ public class PosterSettingsRequest
     public int? CoverFadeTenths { get; set; }
 
     public bool? CoverActionMoments { get; set; }
+
+    public bool? MakeThemeSongs { get; set; }
+
+    public bool? ThemeSongsForFilms { get; set; }
+
+    public bool? ThemeSongsForSeries { get; set; }
+
+    public int? ThemeSeconds { get; set; }
 
     /// <summary>Every library's and title's own text and moments; the saved ones stay when missing.</summary>
     public PosterCustom[]? Custom { get; set; }

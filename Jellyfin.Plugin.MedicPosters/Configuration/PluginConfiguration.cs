@@ -107,6 +107,21 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool CoverActionMoments { get; set; }
 
     /// <summary>
+    /// Cut a theme song from each film and series and put it in its folder as theme.mp3, for Jellyfin to play on its
+    /// page. Off until it's switched on, as it's the only thing that writes into the media folders.
+    /// </summary>
+    public bool MakeThemeSongs { get; set; }
+
+    /// <summary>Theme songs for films (from the start of the end credits).</summary>
+    public bool ThemeSongsForFilms { get; set; } = true;
+
+    /// <summary>Theme songs for series (their opening titles music).</summary>
+    public bool ThemeSongsForSeries { get; set; } = true;
+
+    /// <summary>How long a film's theme song is, in seconds; a series' plays its whole intro, up to 90 seconds.</summary>
+    public int ThemeSeconds { get; set; } = 30;
+
+    /// <summary>
     /// Library covers and posters with their own text or their own moments, such as an IPTV library's cover
     /// cut from the films library. One entry per library or title.
     /// </summary>

@@ -486,14 +486,14 @@ public class PosterMaker
 
     private static string Num(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private static string LastLine(string text)
+    internal static string LastLine(string text)
     {
         var line = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault() ?? "no details";
         return line.Length > 200 ? line[..200] : line;
     }
 
     /// <summary>Runs FFmpeg and returns its exit code and error output; -1 if it took too long.</summary>
-    private static async Task<(int Exit, string Error)> RunAsync(string ffmpeg, string workingDirectory, IReadOnlyList<string> args, CancellationToken ct)
+    internal static async Task<(int Exit, string Error)> RunAsync(string ffmpeg, string workingDirectory, IReadOnlyList<string> args, CancellationToken ct)
     {
         var psi = new ProcessStartInfo(ffmpeg) { WorkingDirectory = workingDirectory, RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
         foreach (var a in args)
