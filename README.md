@@ -154,7 +154,7 @@ An animated poster for every film and series, and an animated cover for every li
   If **Jellyfin Animated Posters** is installed too, it makes the library covers and Animated Film Posters leaves them
   to it (the cover buttons are turned off and its page says why), so the two don't keep replacing each other's covers.
   Posters are made as usual. Disable or uninstall Jellyfin Animated Posters to make covers here again.
-- **Your own posters are kept.** Nothing in your media folders is changed or deleted: the GIFs live in the server's
+- **Your own posters are kept.** Your posters in your media folders are never changed or deleted: the GIFs live in the server's
   data folder, and each film's own poster is remembered. **Put back** under any poster, or **Put back the original
   posters**, brings them back. Putting them all back carries on on the server even if you leave the page, which shows
   how far it has got.
@@ -181,8 +181,43 @@ An animated poster for every film and series, and an animated cover for every li
   its name (only real video files are offered, never streams or libraries left out such as IPTV ones; typing finds any title, and **Show list** shows the first 5000 from A to Z), and set each moment with the slider or by typing its time, such as `1:23:45`. For a series, choose a random episode or a particular one (from every folder the series is kept in), and then its time; a series whose episodes are all streams, such as .strm files, has none to pick. A library of streams, such
   as IPTV, can take its cover from another library's films and keep its own name.
 
+- **Theme songs, if you want them.** Switch on **Make theme songs** and each film and series gets a theme song that
+  Jellyfin plays on its page. See [Theme songs](#theme-songs) below.
+
 Animated Film Posters works on Jellyfin 12.0 and later. What's new in each version is in
 [its changelog](Jellyfin.Plugin.MedicPosters/CHANGELOG.md).
+
+### Theme songs
+
+Jellyfin plays a title's theme song when you open its page, in the Jellyfin website, Jellyfin Desktop and Jellyfin for
+Android TV. Each person switches this on for themselves under **Settings → Display → Theme songs**. Other apps, such as
+the Fire TV and webOS ones, don't play theme songs.
+
+Animated Film Posters can make those theme songs for you. Under **Plugins → Animated Film Posters → Settings → Theme
+songs**, tick **Make theme songs** and save, then press **Make theme songs now** (or let the nightly **Make theme
+songs** task do it).
+
+- **Cut from the title itself**, with Jellyfin's own FFmpeg, so there's nothing to download or install. A series gets
+  its opening titles music, all of it up to 90 seconds. It's found from the intro markers that
+  [Intro Skipper](https://github.com/intro-skipper/intro-skipper) or another segment provider adds, or from a
+  chapter called something like "Intro" or "Opening"; without either, it's taken from the end credits of an episode.
+  A film gets the start of its end credits, which is usually the score: from its credits marker or a chapter called
+  "Credits", or otherwise a few minutes before the end. A spot that turns out to be silent is skipped for the next
+  one. Each song fades in and out and is evened out to the same loudness.
+- **Light on the server.** Only the sound is read, from a single spot, so each theme song takes a second or two of
+  processor time and no graphics card. Each one is about half a megabyte (30 seconds at 160 kbit/s), so 1000 titles
+  come to about 500 MB.
+- **Written into your media folders.** Jellyfin only plays a theme song that's in the title's own folder, so each one
+  is saved there as `theme.mp3`. It's the only thing Animated Film Posters writes into your media folders, and it's
+  off until you switch it on. Jellyfin needs to be able to write to the folders.
+- **Yours are kept.** A title that already has a `theme.mp3` (or `.flac`, `.m4a` and the like) or a `theme-music`
+  folder is left alone. A film that shares its folder with other films gets none, as the song would play for all of
+  them. Streams and libraries left out, such as IPTV ones, get none either.
+- **Try one, and pick the spot.** Under **Theme songs** on the plugin's page, pick a film or series and press
+  **Preview the theme song** to hear it, or type where it should start, such as `1:52:30` (for a series, pick the
+  episode too). **Use this one** puts it in, and **Make all theme songs again** keeps the spot you picked.
+- **Take them away.** **Take away** under any theme song, or **Take away all theme songs**, deletes the `theme.mp3`
+  files the plugin made. It checks each one against what it wrote, so a file you've changed or replaced since stays.
 
 ### Size
 

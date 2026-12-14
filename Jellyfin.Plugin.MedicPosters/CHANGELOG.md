@@ -3,6 +3,15 @@
 All notable changes to Animated Film Posters (called Medic Posters until 1.3.2) are recorded here. The newest version is at the top.
 Jellyfin Animated Posters, the library covers plugin in this repository, has its own changelog.
 
+## [1.5.0] – 2026-12-13
+
+### Added
+- **Theme songs.** Switch on **Make theme songs** under Settings → Theme songs, and each film and series gets a theme song that Jellyfin plays on its page (in the website, Jellyfin Desktop and Android TV, for anyone with **Theme songs** on under their own Settings → Display). It's cut from the title itself with Jellyfin's own FFmpeg: a series gets its opening titles music, found from the intro markers of Intro Skipper or another segment provider, or a chapter called something like "Opening", and a film gets the start of its end credits, which is usually the score. It's put in the title's folder as `theme.mp3`, about half a megabyte each, and takes a second or two of processor time; no graphics card is used. It's off until you switch it on, as it's the only thing the plugin writes into your media folders.
+- **Your theme songs are kept.** A title that already has a `theme.mp3` (or `.flac` and so on) or a `theme-music` folder is left alone, and so is a film that shares its folder with other films, as the song would play for all of them. Streams and libraries left out, such as IPTV ones, get none.
+- **Try one, and pick the spot.** Under **Theme songs** on the plugin's page, pick a film or series and preview its theme song, or type where it should start (and for a series, which episode). **Use this one** puts it in, and making them all again keeps the spot you picked.
+- **Take them away.** **Take away** under any theme song, or **Take away all theme songs**, deletes only the `theme.mp3` files the plugin made, checked against what it wrote, so one you've changed or replaced since stays.
+- **A Make theme songs scheduled task** runs each night at 3:30, and new films and series get theme songs within minutes, along with their posters.
+
 ## [1.4.6] – 2026-12-13
 
 ### Fixed

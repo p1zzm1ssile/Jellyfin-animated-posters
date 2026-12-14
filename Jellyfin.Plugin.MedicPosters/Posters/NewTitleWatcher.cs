@@ -24,16 +24,18 @@ public sealed class NewTitleWatcher : IHostedService, IDisposable
 
     private readonly ILibraryManager _libraryManager;
     private readonly PosterService _service;
+    private readonly ThemeSongService _themes;
     private readonly ILogger<NewTitleWatcher> _logger;
     private readonly ConcurrentDictionary<Guid, byte> _new = new();
     private readonly CancellationTokenSource _stopping = new();
     private readonly object _lock = new();
     private CancellationTokenSource? _wait;
 
-    public NewTitleWatcher(ILibraryManager libraryManager, PosterService service, ILogger<NewTitleWatcher> logger)
+    public NewTitleWatcher(ILibraryManager libraryManager, PosterService service, ThemeSongService themes, ILogger<NewTitleWatcher> logger)
     {
         _libraryManager = libraryManager;
         _service = service;
+        _themes = themes;
         _logger = logger;
     }
 
@@ -147,6 +149,8 @@ public sealed class NewTitleWatcher : IHostedService, IDisposable
         }
 
         // A new title that arrives while these are made only restarts the wait, so this run isn't cut short.
+        // Theme songs take a second or two each, so they're made first, and a run of them that's going only delays them.
+        await _themes.MakeNewAsync(ids, _stopping.Token).ConfigureAwait(false);
         if (!await _service.MakeNewAsync(ids, _stopping.Token).ConfigureAwait(false))
         {
             // Another run is going; try again once it's had time to finish.

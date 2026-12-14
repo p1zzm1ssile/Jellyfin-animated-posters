@@ -13,11 +13,12 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<PosterStore>();
         serviceCollection.AddSingleton<PosterMaker>();
         serviceCollection.AddSingleton<PosterService>();
+        serviceCollection.AddSingleton<ThemeSongService>();
 
         // Puts the animated poster back when a metadata refresh swaps the film's own one in again.
         serviceCollection.AddHostedService<PosterKeeper>();
 
-        // Makes posters for new films and series a few minutes after they're added.
+        // Makes posters (and theme songs, when they're on) for new films and series a few minutes after they're added.
         serviceCollection.AddHostedService<NewTitleWatcher>();
     }
 }
