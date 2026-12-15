@@ -231,6 +231,16 @@ public class PosterMakerTests
     }
 
     [Fact]
+    public void The_slow_still_frame_reads_up_to_the_moment_from_the_first_real_video_track()
+    {
+        var args = PosterMaker.SlowFrameArgs(new Clip("/shows/a.mkv", 555, false), 320, "frame.jpg");
+        Assert.Equal(new[] { "-i", "/shows/a.mkv", "-ss", "555" }, args.SkipWhile(a => a != "-i").Take(4));
+        Assert.Equal(new[] { "-map", "0:V:0" }, args.SkipWhile(a => a != "-map").Take(2));
+        Assert.Contains("format=yuvj420p", string.Join(' ', args));
+        Assert.Equal("frame.jpg", args[^1]);
+    }
+
+    [Fact]
     public void A_picked_moment_stays_inside_the_video()
     {
         Assert.Equal(100, PosterService.ChosenStart(100, 6000, 1));
