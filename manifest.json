@@ -10,6 +10,14 @@
     "thumbImage": "https://raw.githubusercontent.com/p1zzm1ssile/Jellyfin-animated-posters/main/Jellyfin.Plugin.MedicPosters/thumb.png",
     "versions": [
       {
+        "version": "1.5.1.0",
+        "changelog": "### Fixed\n- **Pictures of picked moments.** When the still of a moment can't be made, FFmpeg now tries again by reading the video up to that time from its first real video track, which works on files it can't jump straight into. If there's still no picture, the box says why under **No picture for this moment** (for example a missing file, or FFmpeg's own error), and the same reason goes to Jellyfin's log.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/p1zzm1ssile/Jellyfin-animated-posters/releases/download/posters-v1.5.1/MedicPosters-v1.5.1.zip",
+        "checksum": "fccd8499b12db6a00b115e15fd442dbf",
+        "timestamp": "2026-12-15T18:36:28Z"
+      },
+      {
         "version": "1.5.0.0",
         "changelog": "### Added\n- **Theme songs.** Switch on **Make theme songs** under Settings → Theme songs, and each film and series gets a theme song that Jellyfin plays on its page (in the website, Jellyfin Desktop and Android TV, for anyone with **Theme songs** on under their own Settings → Display). It's cut from the title itself with Jellyfin's own FFmpeg: a series gets its opening titles music, found from the intro markers of Intro Skipper or another segment provider, or a chapter called something like \"Opening\", and a film gets the start of its end credits, which is usually the score. It's put in the title's folder as `theme.mp3`, about half a megabyte each, and takes a second or two of processor time; no graphics card is used. It's off until you switch it on, as it's the only thing the plugin writes into your media folders.\n- **Your theme songs are kept.** A title that already has a `theme.mp3` (or `.flac` and so on) or a `theme-music` folder is left alone, and so is a film that shares its folder with other films, as the song would play for all of them. Streams and libraries left out, such as IPTV ones, get none.\n- **Try one, and pick the spot.** Under **Theme songs** on the plugin's page, pick a film or series and preview its theme song, or type where it should start (and for a series, which episode). **Use this one** puts it in, and making them all again keeps the spot you picked.\n- **Take them away.** **Take away** under any theme song, or **Take away all theme songs**, deletes only the `theme.mp3` files the plugin made, checked against what it wrote, so one you've changed or replaced since stays.\n- **A Make theme songs scheduled task** runs each night at 3:30, and new films and series get theme songs within minutes, along with their posters.",
         "targetAbi": "12.0.0.0",
