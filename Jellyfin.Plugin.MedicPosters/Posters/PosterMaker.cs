@@ -173,29 +173,47 @@ public class PosterMaker
     }
 
     /// <summary>
-    /// One still frame of a video as a JPEG, for choosing a moment on the settings page. Null when FFmpeg
-    /// couldn't read it.
+    /// One still frame of a video as a JPEG, for choosing a moment on the settings page, or why FFmpeg couldn't read one.
+    /// When the quick way fails, it tries again reading the video from its start to the moment, which works on files
+    /// whose index doesn't let FFmpeg jump straight there.
     /// </summary>
-    public async Task<byte[]?> FrameAsync(Clip clip, int width, CancellationToken ct)
+    public async Task<(byte[]? Jpeg, string? Error)> FrameAsync(Clip clip, int width, string title, CancellationToken ct)
     {
         string? ffmpeg = _mediaEncoder.EncoderPath;
         if (string.IsNullOrEmpty(ffmpeg) || !File.Exists(ffmpeg))
         {
-            return null;
+            return (null, "Jellyfin's FFmpeg wasn't found. Check Playback > Transcoding > FFmpeg path.");
         }
 
         string work = Path.Combine(Path.GetTempPath(), "medic-posters-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(work);
+        string frame = Path.Combine(work, "frame.jpg");
         try
         {
-            var (exit, _) = await RunAsync(ffmpeg, work, FrameArgs(clip, width, "frame.jpg"), ct).ConfigureAwait(false);
-            if (exit != 0 && clip.Hdr)
+            Directory.CreateDirectory(work);
+            string error = string.Empty;
+            foreach (var args in new[]
             {
-                (exit, _) = await RunAsync(ffmpeg, work, FrameArgs(clip with { Hdr = false }, width, "frame.jpg"), ct).ConfigureAwait(false);
+                FrameArgs(clip, width, "frame.jpg"),
+                FrameArgs(clip with { Hdr = false }, width, "frame.jpg"),
+                SlowFrameArgs(clip with { Hdr = false }, width, "frame.jpg")
+            }.Skip(clip.Hdr ? 0 : 1))
+            {
+                var (exit, stderr) = await RunAsync(ffmpeg, work, args, ct).ConfigureAwait(false);
+                if (exit == 0 && File.Exists(frame) && new FileInfo(frame).Length > 0)
+                {
+                    return (await File.ReadAllBytesAsync(frame, ct).ConfigureAwait(false), null);
+                }
+
+                error = exit == 0 ? "FFmpeg found no picture at that time" : exit == -1 ? "FFmpeg took too long" : "FFmpeg: " + LastLine(stderr);
             }
 
-            string frame = Path.Combine(work, "frame.jpg");
-            return exit == 0 && File.Exists(frame) ? await File.ReadAllBytesAsync(frame, ct).ConfigureAwait(false) : null;
+            _logger.LogWarning("Animated Film Posters: no still frame of {Title} at {Start}s from {Path}: {Error}", title, clip.Start, clip.Path, error);
+            return (null, error);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(e, "Animated Film Posters: no still frame of {Title}: the plugin couldn't use {Folder}", title, work);
+            return (null, "The plugin couldn't write to the temporary folder " + Path.GetTempPath() + ": " + e.Message);
         }
         finally
         {
@@ -282,6 +300,17 @@ public class PosterMaker
             "-frames:v", "1", "-vf", $"{toSdr}scale={width}:-2", "-q:v", "4", "-an", "-sn", output
         };
     }
+
+    /// <summary>
+    /// FFmpeg's arguments for a still frame that reads the video up to the moment instead of jumping there, and takes
+    /// the first real video track (not a cover picture kept in the file) as a full-range JPEG.
+    /// </summary>
+    public static IReadOnlyList<string> SlowFrameArgs(Clip clip, int width, string output) => new[]
+    {
+        "-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i", clip.Path, "-ss", Num(clip.Start),
+        "-map", "0:V:0", "-frames:v", "1", "-vf", $"scale={width}:-2:out_range=full,format=yuvj420p", "-q:v", "4",
+        "-an", "-sn", "-dn", output
+    };
 
     /// <summary>
     /// Where each moment starts: spread between 15% and 75% of the film, past the opening titles and

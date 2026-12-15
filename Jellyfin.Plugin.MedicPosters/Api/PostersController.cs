@@ -339,10 +339,11 @@ public class PostersController : ControllerBase
     [Produces("image/jpeg")]
     public async Task<ActionResult> Frame([FromQuery] Guid itemId, [FromQuery] double at, CancellationToken ct)
     {
-        var jpeg = await _service.FrameAsync(itemId, at, ct).ConfigureAwait(false);
+        var (jpeg, error) = await _service.FrameAsync(itemId, at, ct).ConfigureAwait(false);
         if (jpeg is null)
         {
-            return NotFound();
+            // The reason, as plain text, so the page can show why there's no picture.
+            return new ContentResult { StatusCode = StatusCodes.Status404NotFound, ContentType = "text/plain; charset=utf-8", Content = error ?? "No picture" };
         }
 
         Response.Headers.CacheControl = "private, max-age=3600";

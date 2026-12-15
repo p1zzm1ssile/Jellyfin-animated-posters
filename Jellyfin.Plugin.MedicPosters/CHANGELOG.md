@@ -3,6 +3,11 @@
 All notable changes to Animated Film Posters (called Medic Posters until 1.3.2) are recorded here. The newest version is at the top.
 Jellyfin Animated Posters, the library covers plugin in this repository, has its own changelog.
 
+## [1.5.1] – 2026-12-15
+
+### Fixed
+- **Pictures of picked moments.** When the still of a moment can't be made, FFmpeg now tries again by reading the video up to that time from its first real video track, which works on files it can't jump straight into. If there's still no picture, the box says why under **No picture for this moment** (for example a missing file, or FFmpeg's own error), and the same reason goes to Jellyfin's log.
+
 ## [1.5.0] – 2026-12-13
 
 ### Added

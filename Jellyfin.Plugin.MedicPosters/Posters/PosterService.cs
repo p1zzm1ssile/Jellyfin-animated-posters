@@ -650,15 +650,21 @@ public class PosterService
         return number.Length == 0 ? e.Name : string.IsNullOrWhiteSpace(e.Name) ? number : number + " " + e.Name;
     }
 
-    /// <summary>A still frame of a film, episode or video, for choosing where a moment starts. Null if it can't be read.</summary>
-    public async Task<byte[]?> FrameAsync(Guid itemId, double at, CancellationToken ct)
+    /// <summary>A still frame of a film, episode or video, for choosing where a moment starts, or why there's none.</summary>
+    public async Task<(byte[]? Jpeg, string? Error)> FrameAsync(Guid itemId, double at, CancellationToken ct)
     {
-        if (_libraryManager.GetItemById(itemId) is not BaseItem item || item is Series || CantMake(item) is not null)
+        if (_libraryManager.GetItemById(itemId) is not BaseItem item || item is Series)
         {
-            return null;
+            return (null, "This title isn't on the server any more.");
         }
 
-        return await _maker.FrameAsync(new Clip(item.Path, ChosenStart(Math.Max(0, at), Seconds(item), 0), IsHdr(item)), 320, ct).ConfigureAwait(false);
+        if (CantMake(item) is { } why)
+        {
+            _logger.LogWarning("Animated Film Posters: no still frame of {Title}: {Why} Path: {Path}", item.Name, why, item.Path);
+            return (null, why);
+        }
+
+        return await _maker.FrameAsync(new Clip(item.Path, ChosenStart(Math.Max(0, at), Seconds(item), 0), IsHdr(item)), 320, item.Name, ct).ConfigureAwait(false);
     }
 
     /// <summary>How long a video is in seconds, if known.</summary>

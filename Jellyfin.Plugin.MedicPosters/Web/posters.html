@@ -392,8 +392,9 @@
         #MedicPostersPage .po-custom { border-top: 1px solid #2e3138; margin-top: 10px; padding-top: 8px; }
         #MedicPostersPage .po-moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
         #MedicPostersPage .po-moments li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #15171b; border-radius: 6px; padding: 8px; }
-        #MedicPostersPage .po-thumb { width: 160px; aspect-ratio: 16 / 9; background: #0b0c0e; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.8em; color: #aaa; text-align: center; }
+        #MedicPostersPage .po-thumb { width: 160px; aspect-ratio: 16 / 9; background: #0b0c0e; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; font-size: 0.8em; color: #aaa; text-align: center; }
         #MedicPostersPage .po-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        #MedicPostersPage .po-thumb-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 2px; padding: 0 4px; font-size: 0.85em; color: #e8a33d; overflow-wrap: anywhere; }
         #MedicPostersPage .po-moment-controls { flex: 1; min-width: 220px; display: grid; gap: 6px; }
         #MedicPostersPage .po-moment-controls input[type=range] { width: 100%; accent-color: #00a4dc; }
         #MedicPostersPage .po-time { font-variant-numeric: tabular-nums; }
@@ -1002,6 +1003,7 @@
 
                     function showFrame() {
                         thumb.textContent = '';
+                        thumb.title = '';
                         if (info.series) { thumb.textContent = 'A random episode'; return; }
                         if (m.start < 0) { thumb.textContent = 'A random moment'; return; }
                         clearTimeout(frameTimer);
@@ -1009,8 +1011,11 @@
                             fetch(ApiClient.getUrl('MedicPosters/Frame', { itemId: m.itemId, at: m.start }), {
                                 headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' }
                             }).then(function (res) {
-                                if (!res.ok) throw new Error(String(res.status));
-                                return res.blob();
+                                if (res.ok) return res.blob();
+                                // The server says why there's no picture, such as FFmpeg's own error.
+                                return res.text().then(function (why) {
+                                    throw new Error(res.status === 404 && why && why.length < 400 ? why : 'the server answered ' + res.status);
+                                }, function () { throw new Error('the server answered ' + res.status); });
                             }).then(function (blob) {
                                 thumb.textContent = '';
                                 const img = el('img');
@@ -1018,7 +1023,13 @@
                                 img.onload = function () { URL.revokeObjectURL(img.src); };
                                 img.src = URL.createObjectURL(blob);
                                 thumb.appendChild(img);
-                            }).catch(function () { thumb.textContent = 'No picture for this moment'; });
+                            }).catch(function (e) {
+                                thumb.textContent = '';
+                                thumb.appendChild(el('span', null, 'No picture for this moment'));
+                                const why = el('span', 'po-thumb-why', e && e.message ? e.message : 'it didn’t load');
+                                thumb.title = why.textContent;
+                                thumb.appendChild(why);
+                            });
                         }, 300);
                     }
 
