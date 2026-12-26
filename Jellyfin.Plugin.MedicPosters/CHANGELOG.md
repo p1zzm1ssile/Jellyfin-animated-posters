@@ -3,6 +3,11 @@
 All notable changes to Animated Film Posters (called Medic Posters until 1.3.2) are recorded here. The newest version is at the top.
 Jellyfin Animated Posters, the library covers plugin in this repository, has its own changelog.
 
+## [1.5.2] – 2026-12-26
+
+### Fixed
+- **Library covers come back after a scan.** A library whose media folder has a picture of its own at the top (a `poster.jpg`, `folder.jpg` and the like) lost its animated cover on every library scan, as Jellyfin put that picture on the library instead, and the plugin then left it alone as if you'd changed it. The animated cover is now put back a moment after any scan, and once when Jellyfin starts, for covers a scan swapped out before. A cover you change yourself under **Edit images** is still left alone.
+
 ## [1.5.1] – 2026-12-15
 
 ### Fixed
