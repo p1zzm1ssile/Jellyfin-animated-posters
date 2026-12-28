@@ -42,6 +42,12 @@ public sealed record PosterSpec(
 
     public double FadeSeconds { get; init; } = 0.3;
 
+    /// <summary>How much the whole picture is darkened: 0 not at all, 0.7 the most.</summary>
+    public double Dim { get; init; }
+
+    /// <summary>One frame from the first moment instead of an animation.</summary>
+    public bool Still { get; init; }
+
     /// <summary>Keep the moments with the most movement out of several tried, rather than the first ones spread through.</summary>
     public bool ActionMoments { get; init; }
 
@@ -51,20 +57,28 @@ public sealed record PosterSpec(
     public static PosterSpec From(Configuration.PluginConfiguration c)
     {
         int width = Math.Clamp(c.Width / 2 * 2, 120, 600);
-        return new PosterSpec(width, width * 3 / 2, Math.Clamp(c.Moments, 1, 6), Math.Clamp(c.MomentTenths, 5, 30) / 10.0,
+        return (new PosterSpec(width, width * 3 / 2, Math.Clamp(c.Moments, 1, 6), Math.Clamp(c.MomentTenths, 5, 30) / 10.0,
             Math.Clamp(c.FramesPerSecond, 4, 15), Math.Clamp(c.Colours, 16, 256), c.ShowTitle, c.ShowFrame)
             .Styled(c.Font, c.TextSize, c.TextPosition, c.TextShadow, c.DarkBand, c.FadeBetween, c.FadeEnd, c.FadeTenths)
-            with { ActionMoments = c.ActionMoments };
+            with { ActionMoments = c.ActionMoments }).Finished(c.Dim, c.Still);
     }
 
     /// <summary>The settings as a 16:9 library cover spec, the shape of Jellyfin's library cards.</summary>
     public static PosterSpec CoverFrom(Configuration.PluginConfiguration c)
     {
         int width = Math.Clamp(c.CoverWidth / 2 * 2, 240, 960);
-        return new PosterSpec(width, width * 9 / 16 / 2 * 2, Math.Clamp(c.CoverMoments, 1, 6), Math.Clamp(c.CoverMomentTenths, 5, 30) / 10.0,
+        return (new PosterSpec(width, width * 9 / 16 / 2 * 2, Math.Clamp(c.CoverMoments, 1, 6), Math.Clamp(c.CoverMomentTenths, 5, 30) / 10.0,
             Math.Clamp(c.CoverFramesPerSecond, 4, 15), Math.Clamp(c.CoverColours, 16, 256), c.CoverShowTitle, c.CoverShowFrame)
             .Styled(c.CoverFont, c.CoverTextSize, c.CoverTextPosition, c.CoverTextShadow, c.CoverDarkBand, c.CoverFadeBetween, c.CoverFadeEnd, c.CoverFadeTenths)
-            with { ActionMoments = c.CoverActionMoments };
+            with { ActionMoments = c.CoverActionMoments }).Finished(c.CoverDim, c.CoverStill);
+    }
+
+    // A still has one moment, every colour a GIF can hold (one frame is small anyway), and no fades, which would only
+    // show it fading in from black.
+    private PosterSpec Finished(int dim, bool still)
+    {
+        var spec = this with { Dim = Math.Clamp(dim, 0, 70) / 100.0 };
+        return still ? spec with { Still = true, Moments = 1, Colours = 256, FadeBetween = false, FadeEnd = false } : spec;
     }
 
     private PosterSpec Styled(string? font, int textSize, string? position, bool shadow, bool band, bool fadeBetween, bool fadeEnd, int fadeTenths) => this with
@@ -81,7 +95,7 @@ public sealed record PosterSpec(
     };
 
     /// <summary>How many frames a poster or cover made with this spec has.</summary>
-    public int Frames => (int)Math.Round(Moments * MomentSeconds * FramesPerSecond);
+    public int Frames => Still ? 1 : (int)Math.Round(Moments * MomentSeconds * FramesPerSecond);
 
     /// <summary>
     /// Roughly how big a GIF made with this spec is, from bytes per pixel per frame: about 0.04 on the test
@@ -94,7 +108,17 @@ public sealed record PosterSpec(
 /// One moment of a poster: which video, where in it to start, and whether it's HDR. Length is the video's length for a
 /// moment the plugin placed itself, which may be moved to a busier spot; it's null for one picked by hand.
 /// </summary>
-public sealed record Clip(string Path, double Start, bool Hdr, double? Length = null);
+public sealed record Clip(string Path, double Start, bool Hdr, double? Length = null)
+{
+    /// <summary>How far the picture is zoomed in: 1 fills the poster, up to 3.</summary>
+    public double Zoom { get; init; } = 1;
+
+    /// <summary>Which part shows across when it's cropped: 0 the left edge, 0.5 the middle, 1 the right edge.</summary>
+    public double X { get; init; } = 0.5;
+
+    /// <summary>Which part shows up and down when it's cropped: 0 the top, 0.5 the middle, 1 the bottom.</summary>
+    public double Y { get; init; } = 0.5;
+}
 
 /// <summary>
 /// Makes an animated GIF poster with Jellyfin's own FFmpeg: a short clip from a few moments of the
@@ -367,6 +391,11 @@ public class PosterMaker
     public static IReadOnlyList<string> BuildArgs(IReadOnlyList<Clip> clips, PosterSpec spec, string output)
     {
         var args = new List<string> { "-hide_banner", "-nostdin", "-loglevel", "error", "-y" };
+        if (spec.Still)
+        {
+            clips = clips.Take(1).ToList();
+        }
+
         foreach (var clip in clips)
         {
             args.AddRange(new[] { "-ss", Num(clip.Start), "-t", Num(spec.MomentSeconds), "-i", clip.Path });
@@ -376,7 +405,7 @@ public class PosterMaker
         for (int i = 0; i < clips.Count; i++)
         {
             string toSdr = clips[i].Hdr ? HdrToSdr : string.Empty;
-            graph.Append(CultureInfo.InvariantCulture, $"[{i}:v:0]{toSdr}fps={spec.FramesPerSecond},scale={spec.Width}:{spec.Height}:force_original_aspect_ratio=increase,crop={spec.Width}:{spec.Height},setsar=1,format=yuv420p{Fades(spec, i, clips.Count)}[m{i}];");
+            graph.Append(CultureInfo.InvariantCulture, $"[{i}:v:0]{toSdr}fps={spec.FramesPerSecond},{Framing(clips[i], spec)},setsar=1,format=yuv420p{Fades(spec, i, clips.Count)}[m{i}];");
         }
 
         for (int i = 0; i < clips.Count; i++)
@@ -385,11 +414,40 @@ public class PosterMaker
         }
 
         graph.Append(CultureInfo.InvariantCulture, $"concat=n={clips.Count}:v=1:a=0,");
+        if (spec.Dim > 0)
+        {
+            // A see-through black layer over the whole picture, under the title and frame.
+            graph.Append(CultureInfo.InvariantCulture, $"drawbox=x=0:y=0:w=iw:h=ih:color=black@{Num(spec.Dim)}:t=fill,");
+        }
+
         graph.Append("ass=filename=poster.ass:fontsdir=fonts,");
         graph.Append(CultureInfo.InvariantCulture, $"split[a][b];[a]palettegen=max_colors={spec.Colours}:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=3");
 
-        args.AddRange(new[] { "-filter_complex", graph.ToString(), "-an", "-sn", "-loop", "0", "-f", "gif", output });
+        args.AddRange(new[] { "-filter_complex", graph.ToString(), "-an", "-sn" });
+        if (spec.Still)
+        {
+            args.AddRange(new[] { "-frames:v", "1" });
+        }
+
+        args.AddRange(new[] { "-loop", "0", "-f", "gif", output });
         return args;
+    }
+
+    /// <summary>
+    /// Scales a moment to fill the poster and crops what's left over: from the middle, or zoomed in and moved to the
+    /// part picked for it.
+    /// </summary>
+    public static string Framing(Clip clip, PosterSpec spec)
+    {
+        double zoom = Math.Clamp(double.IsNaN(clip.Zoom) ? 1 : clip.Zoom, 1, 3);
+        double x = Math.Clamp(double.IsNaN(clip.X) ? 0.5 : clip.X, 0, 1), y = Math.Clamp(double.IsNaN(clip.Y) ? 0.5 : clip.Y, 0, 1);
+        if (zoom == 1 && x == 0.5 && y == 0.5)
+        {
+            return $"scale={spec.Width}:{spec.Height}:force_original_aspect_ratio=increase,crop={spec.Width}:{spec.Height}";
+        }
+
+        int w = (int)Math.Ceiling(spec.Width * zoom / 2) * 2, h = (int)Math.Ceiling(spec.Height * zoom / 2) * 2;
+        return $"scale={w}:{h}:force_original_aspect_ratio=increase,crop={spec.Width}:{spec.Height}:(iw-ow)*{Num(x)}:(ih-oh)*{Num(y)}";
     }
 
     /// <summary>

@@ -261,14 +261,20 @@ public class PosterService
             return null;
         }
 
-        if (item is Series series)
-        {
+        Clip? clip = item is Series series
             // A series picked for a cover gives a random moment of a random episode.
-            return OneMomentEach(Episodes(series), spec with { Moments = 1 }).FirstOrDefault();
-        }
-
-        return CantMake(item) is null ? new Clip(item.Path, ChosenStart(moment.Start, Seconds(item), spec.MomentSeconds), IsHdr(item)) : null;
+            ? OneMomentEach(Episodes(series), spec with { Moments = 1 }).FirstOrDefault()
+            : CantMake(item) is null ? new Clip(item.Path, ChosenStart(moment.Start, Seconds(item), spec.MomentSeconds), IsHdr(item)) : null;
+        return clip is null ? null : Framed(clip, moment);
     }
+
+    /// <summary>A picked moment's zoom and position, from its percentages.</summary>
+    public static Clip Framed(Clip clip, PosterCustomMoment moment) => clip with
+    {
+        Zoom = Math.Clamp(moment.Zoom is 0 ? 100 : moment.Zoom, 100, 300) / 100.0,
+        X = Math.Clamp(moment.X, 0, 100) / 100.0,
+        Y = Math.Clamp(moment.Y, 0, 100) / 100.0
+    };
 
     /// <summary>Where a picked moment starts: where it was put, kept inside the video, or a random moment for one below 0.</summary>
     public static double ChosenStart(double start, double? runtimeSeconds, double momentSeconds)

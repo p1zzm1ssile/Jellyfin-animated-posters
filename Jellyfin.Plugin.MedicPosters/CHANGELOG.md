@@ -3,6 +3,15 @@
 All notable changes to Animated Film Posters (called Medic Posters until 1.3.2) are recorded here. The newest version is at the top.
 Jellyfin Animated Posters, the library covers plugin in this repository, has its own changelog.
 
+## [1.6.0] – 2026-12-28
+
+### Added
+These match what the Library Cover Maker page can do.
+- **Darken the picture.** Posters and covers each have a **Darken picture** setting, from not at all (as before) to 70%, which darkens the whole picture so the title stands out, as well as the band behind the title.
+- **A still picture instead of an animation.** Tick it under Posters or Library covers and each one is a single frame from its first moment, with all 256 colours a GIF can have. It's much smaller and is best for Fire TV sticks, smart TVs and other slow devices. Moments and fades don't apply to a still.
+- **Zoom and move each picked moment.** Every moment you pick under **Your own text and moments** has **Zoom** (up to 300%), **Left to right** and **Top to bottom** sliders, and its still shows the part of the frame that will be used.
+- **Fewer colours.** Colours now go down to 16 and 32, for the smallest files.
+
 ## [1.5.2] – 2026-12-26
 
 ### Fixed
