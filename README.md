@@ -143,7 +143,8 @@ An animated poster for every film and series, and an animated cover for every li
 - **Made from the video itself.** Each poster cuts between a few moments of the film, spread from 15% to 75% of the
   way through so it skips the opening titles and the credits (for a series, a moment from each of a few episodes, or more than one from each when it has fewer episodes than moments),
   with the title in capitals and a rounded white frame. Choose from ten fonts, the text's size and position (top,
-  middle or bottom), its shadow and the dark band behind it, and fades between moments or at the end. HDR films are
+  middle or bottom), its shadow and the dark band behind it, how much the whole picture is darkened, and fades
+  between moments or at the end. Or make them still pictures instead, for slow devices. HDR films are
   converted to normal colour first. It uses Jellyfin's own FFmpeg, so there's nothing else to install.
 - **They stay animated.** Jellyfin resizes posters before sending them to an app, which turns an animated WebP into a
   still picture, but it never resizes a GIF. So the posters are small GIFs, and they move in the Jellyfin website,
@@ -178,7 +179,7 @@ An animated poster for every film and series, and an animated cover for every li
 - **Leave libraries out**, such as IPTV ones, by unticking them. Libraries you add later are included.
 - **Your own text and moments.** Give any library's cover or title's poster its own text, and pick the films and the
   exact moments it's cut from, with a still of each frame (when there's no still, the box says why, such as a missing file or FFmpeg's error). Pick a title from **Show list** or by typing any words of
-  its name (only real video files are offered, never streams or libraries left out such as IPTV ones; typing finds any title, and **Show list** shows the first 5000 from A to Z), and set each moment with the slider or by typing its time, such as `1:23:45`. For a series, choose a random episode or a particular one (from every folder the series is kept in), and then its time; a series whose episodes are all streams, such as .strm files, has none to pick. A library of streams, such
+  its name (only real video files are offered, never streams or libraries left out such as IPTV ones; typing finds any title, and **Show list** shows the first 5000 from A to Z), and set each moment with the slider or by typing its time, such as `1:23:45`, then zoom in and move it to the part of the frame you want. For a series, choose a random episode or a particular one (from every folder the series is kept in), and then its time; a series whose episodes are all streams, such as .strm files, has none to pick. A library of streams, such
   as IPTV, can take its cover from another library's films and keep its own name.
 
 - **Theme songs, if you want them.** Switch on **Make theme songs** and each film and series gets a theme song that

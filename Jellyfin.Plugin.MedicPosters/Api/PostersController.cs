@@ -81,6 +81,8 @@ public class PostersController : ControllerBase
                 textPosition = config.TextPosition,
                 textShadow = config.TextShadow,
                 darkBand = config.DarkBand,
+                dim = config.Dim,
+                still = config.Still,
                 fadeBetween = config.FadeBetween,
                 fadeEnd = config.FadeEnd,
                 fadeTenths = config.FadeTenths,
@@ -90,6 +92,8 @@ public class PostersController : ControllerBase
                 coverTextPosition = config.CoverTextPosition,
                 coverTextShadow = config.CoverTextShadow,
                 coverDarkBand = config.CoverDarkBand,
+                coverDim = config.CoverDim,
+                coverStill = config.CoverStill,
                 coverFadeBetween = config.CoverFadeBetween,
                 coverFadeEnd = config.CoverFadeEnd,
                 coverFadeTenths = config.CoverFadeTenths,
@@ -195,6 +199,8 @@ public class PostersController : ControllerBase
         c.TextPosition = Position(request.TextPosition) ?? c.TextPosition;
         c.TextShadow = request.TextShadow ?? c.TextShadow;
         c.DarkBand = request.DarkBand ?? c.DarkBand;
+        c.Dim = Math.Clamp(request.Dim ?? c.Dim, 0, 70);
+        c.Still = request.Still ?? c.Still;
         c.FadeBetween = request.FadeBetween ?? c.FadeBetween;
         c.FadeEnd = request.FadeEnd ?? c.FadeEnd;
         c.FadeTenths = Math.Clamp(request.FadeTenths ?? c.FadeTenths, 1, 10);
@@ -204,6 +210,8 @@ public class PostersController : ControllerBase
         c.CoverTextPosition = Position(request.CoverTextPosition) ?? c.CoverTextPosition;
         c.CoverTextShadow = request.CoverTextShadow ?? c.CoverTextShadow;
         c.CoverDarkBand = request.CoverDarkBand ?? c.CoverDarkBand;
+        c.CoverDim = Math.Clamp(request.CoverDim ?? c.CoverDim, 0, 70);
+        c.CoverStill = request.CoverStill ?? c.CoverStill;
         c.CoverFadeBetween = request.CoverFadeBetween ?? c.CoverFadeBetween;
         c.CoverFadeEnd = request.CoverFadeEnd ?? c.CoverFadeEnd;
         c.CoverFadeTenths = Math.Clamp(request.CoverFadeTenths ?? c.CoverFadeTenths, 1, 10);
@@ -243,7 +251,14 @@ public class PostersController : ControllerBase
                     Moments = (c.Moments ?? Array.Empty<PosterCustomMoment>())
                         .Where(m => m is not null && Id(m.ItemId) is not null)
                         .Take(PosterService.MaxMoments)
-                        .Select(m => new PosterCustomMoment { ItemId = Id(m.ItemId)!, Start = m.Start < 0 || double.IsNaN(m.Start) ? -1 : Math.Round(Math.Min(m.Start, 1e6), 2) })
+                        .Select(m => new PosterCustomMoment
+                        {
+                            ItemId = Id(m.ItemId)!,
+                            Start = m.Start < 0 || double.IsNaN(m.Start) ? -1 : Math.Round(Math.Min(m.Start, 1e6), 2),
+                            Zoom = Math.Clamp(m.Zoom is 0 ? 100 : m.Zoom, 100, 300),
+                            X = Math.Clamp(m.X, 0, 100),
+                            Y = Math.Clamp(m.Y, 0, 100)
+                        })
                         .ToArray()
                 };
             })
@@ -451,6 +466,12 @@ public class PosterSettingsRequest
 
     public bool? DarkBand { get; set; }
 
+    /// <summary>How much the whole picture is darkened, in percent (0 to 70).</summary>
+    public int? Dim { get; set; }
+
+    /// <summary>A still picture instead of an animation.</summary>
+    public bool? Still { get; set; }
+
     public bool? FadeBetween { get; set; }
 
     public bool? FadeEnd { get; set; }
@@ -468,6 +489,10 @@ public class PosterSettingsRequest
     public bool? CoverTextShadow { get; set; }
 
     public bool? CoverDarkBand { get; set; }
+
+    public int? CoverDim { get; set; }
+
+    public bool? CoverStill { get; set; }
 
     public bool? CoverFadeBetween { get; set; }
 

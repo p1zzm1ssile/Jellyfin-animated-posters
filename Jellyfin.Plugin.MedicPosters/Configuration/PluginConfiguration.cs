@@ -48,6 +48,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>The picture darkened behind the title so it reads on bright scenes.</summary>
     public bool DarkBand { get; set; } = true;
 
+    /// <summary>How much the whole picture is darkened, in percent (0 to 70), as the Library Cover Maker page does.</summary>
+    public int Dim { get; set; }
+
+    /// <summary>A still picture (one frame, from the first moment) instead of an animation, for slow devices.</summary>
+    public bool Still { get; set; }
+
     /// <summary>Fade through black from one moment to the next.</summary>
     public bool FadeBetween { get; set; }
 
@@ -96,6 +102,12 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool CoverTextShadow { get; set; } = true;
 
     public bool CoverDarkBand { get; set; } = true;
+
+    /// <summary>Like <see cref="Dim"/>, for library covers.</summary>
+    public int CoverDim { get; set; }
+
+    /// <summary>Like <see cref="Still"/>, for library covers.</summary>
+    public bool CoverStill { get; set; }
 
     public bool CoverFadeBetween { get; set; }
 
@@ -155,4 +167,13 @@ public class PosterCustomMoment
 
     /// <summary>Seconds into the video; below 0 for a random moment.</summary>
     public double Start { get; set; } = -1;
+
+    /// <summary>How far the picture is zoomed in, in percent (100 to 300); 100 fills the poster or cover.</summary>
+    public int Zoom { get; set; } = 100;
+
+    /// <summary>Which part of the picture shows across, in percent: 0 the left edge, 50 the middle, 100 the right edge.</summary>
+    public int X { get; set; } = 50;
+
+    /// <summary>Which part of the picture shows up and down, in percent: 0 the top, 50 the middle, 100 the bottom.</summary>
+    public int Y { get; set; } = 50;
 }
