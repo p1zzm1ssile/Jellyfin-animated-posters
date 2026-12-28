@@ -10,6 +10,14 @@
     "thumbImage": "https://raw.githubusercontent.com/p1zzm1ssile/Jellyfin-animated-posters/main/Jellyfin.Plugin.MedicPosters/thumb.png",
     "versions": [
       {
+        "version": "1.5.2.0",
+        "changelog": "### Fixed\n- **Library covers come back after a scan.** A library whose media folder has a picture of its own at the top (a `poster.jpg`, `folder.jpg` and the like) lost its animated cover on every library scan, as Jellyfin put that picture on the library instead, and the plugin then left it alone as if you'd changed it. The animated cover is now put back a moment after any scan, and once when Jellyfin starts, for covers a scan swapped out before. A cover you change yourself under **Edit images** is still left alone.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/p1zzm1ssile/Jellyfin-animated-posters/releases/download/posters-v1.5.2/MedicPosters-v1.5.2.zip",
+        "checksum": "9dd7e39411c2847bdee8520a90f04d62",
+        "timestamp": "2026-12-28T17:10:25Z"
+      },
+      {
         "version": "1.5.1.0",
         "changelog": "### Fixed\n- **Pictures of picked moments.** When the still of a moment can't be made, FFmpeg now tries again by reading the video up to that time from its first real video track, which works on files it can't jump straight into. If there's still no picture, the box says why under **No picture for this moment** (for example a missing file, or FFmpeg's own error), and the same reason goes to Jellyfin's log.",
         "targetAbi": "12.0.0.0",
