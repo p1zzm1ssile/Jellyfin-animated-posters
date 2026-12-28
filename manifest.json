@@ -10,6 +10,14 @@
     "thumbImage": "https://raw.githubusercontent.com/p1zzm1ssile/Jellyfin-animated-posters/main/Jellyfin.Plugin.MedicPosters/thumb.png",
     "versions": [
       {
+        "version": "1.6.0.0",
+        "changelog": "### Added\nThese match what the Library Cover Maker page can do.\n- **Darken the picture.** Posters and covers each have a **Darken picture** setting, from not at all (as before) to 70%, which darkens the whole picture so the title stands out, as well as the band behind the title.\n- **A still picture instead of an animation.** Tick it under Posters or Library covers and each one is a single frame from its first moment, with all 256 colours a GIF can have. It's much smaller and is best for Fire TV sticks, smart TVs and other slow devices. Moments and fades don't apply to a still.\n- **Zoom and move each picked moment.** Every moment you pick under **Your own text and moments** has **Zoom** (up to 300%), **Left to right** and **Top to bottom** sliders, and its still shows the part of the frame that will be used.\n- **Fewer colours.** Colours now go down to 16 and 32, for the smallest files.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/p1zzm1ssile/Jellyfin-animated-posters/releases/download/posters-v1.6.0/MedicPosters-v1.6.0.zip",
+        "checksum": "09131ce020bb7c28f7e0066b9bd78c75",
+        "timestamp": "2026-12-28T17:24:43Z"
+      },
+      {
         "version": "1.5.2.0",
         "changelog": "### Fixed\n- **Library covers come back after a scan.** A library whose media folder has a picture of its own at the top (a `poster.jpg`, `folder.jpg` and the like) lost its animated cover on every library scan, as Jellyfin put that picture on the library instead, and the plugin then left it alone as if you'd changed it. The animated cover is now put back a moment after any scan, and once when Jellyfin starts, for covers a scan swapped out before. A cover you change yourself under **Edit images** is still left alone.",
         "targetAbi": "12.0.0.0",
