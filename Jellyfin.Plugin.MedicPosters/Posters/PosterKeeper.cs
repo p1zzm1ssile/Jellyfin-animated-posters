@@ -11,7 +11,8 @@ namespace Jellyfin.Plugin.MedicPosters.Posters;
 
 /// <summary>
 /// Jellyfin reads a film's own poster (poster.jpg and the like) from its folder every time the film is refreshed,
-/// which would quietly swap the animated poster back out. This watches for that and puts the animated one back.
+/// which would quietly swap the animated poster back out, and a library scan puts a poster.jpg or folder.jpg from the
+/// library's own folders over its cover. This watches for that and puts the animated one back.
 /// Started by PluginServiceRegistrator.
 /// </summary>
 public sealed class PosterKeeper : IHostedService, IDisposable
@@ -34,6 +35,24 @@ public sealed class PosterKeeper : IHostedService, IDisposable
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _libraryManager.ItemUpdated += OnItemUpdated;
+
+        // Once the server has settled, a cover a scan swapped out while this wasn't watching (or before it put covers
+        // back after scans) gets put back too.
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromMinutes(1), _stopping.Token).ConfigureAwait(false);
+                await _service.KeepCoversAsync(_stopping.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Animated Film Posters: couldn't check the library covers");
+            }
+        });
         return Task.CompletedTask;
     }
 

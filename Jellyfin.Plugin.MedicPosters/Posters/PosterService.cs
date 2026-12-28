@@ -741,32 +741,86 @@ public class PosterService
     /// <summary>
     /// Puts the animated poster back when a metadata refresh has swapped in the film's own poster again (Jellyfin reads
     /// poster.jpg and the like from the film's folder on every refresh). Any other poster is someone's new choice and
-    /// stays. Returns whether the animated poster was put back.
+    /// stays. A library cover is put back after any picture a scan found in the library's own folders (a poster.jpg
+    /// or folder.jpg there wins over the cover on every scan), and stays only when it was changed under Edit Images,
+    /// which saves the picture in Jellyfin's metadata folder. Returns whether the animated one was put back.
     /// </summary>
     public async Task<bool> KeepOursAsync(Guid itemId, CancellationToken ct)
     {
         var record = _store.Read(s => s.Posters.GetValueOrDefault(itemId));
         string ours = _store.PosterPath(itemId);
-        if (record?.Original is null || !File.Exists(ours) || _libraryManager.GetItemById(itemId) is not BaseItem film)
+        if (record is null || !File.Exists(ours) || _libraryManager.GetItemById(itemId) is not BaseItem film)
         {
             return false;
         }
 
         var current = film.GetImageInfo(ImageType.Primary, 0);
-        // The same file, unchanged: an upload under Edit Images is saved under the same name, but is a new file.
-        if (current is null || _store.IsOurs(current.Path) || !SamePath(current.Path, record.Original.Path)
-            || Math.Abs((current.DateModified - record.Original.DateModified).TotalSeconds) > 2)
+        if (current is null || _store.IsOurs(current.Path))
         {
             return false;
         }
 
-        _logger.LogInformation("Animated Film Posters: a refresh put back {Title}'s own poster; using the animated one again", film.Name);
+        if (record.Kind == CoverKind && film is CollectionFolder library)
+        {
+            if (!InFolders(current.Path, library.PhysicalLocations))
+            {
+                return false;
+            }
+
+            _logger.LogInformation("Animated Film Posters: a scan put {Path} on the {Title} library; using the animated cover again", current.Path, film.Name);
+        }
+        else
+        {
+            // The same file, unchanged: an upload under Edit Images is saved under the same name, but is a new file.
+            if (record.Original is null || !SamePath(current.Path, record.Original.Path)
+                || Math.Abs((current.DateModified - record.Original.DateModified).TotalSeconds) > 2)
+            {
+                return false;
+            }
+
+            _logger.LogInformation("Animated Film Posters: a refresh put back {Title}'s own poster; using the animated one again", film.Name);
+        }
+
         await UsePosterAsync(film, record.Kind, ours, record.Width, record.Height, record.Frames, ct).ConfigureAwait(false);
         return true;
     }
 
     private static bool SamePath(string a, string b) =>
         string.Equals(a, b, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    /// <summary>Whether the file is in one of the folders, or in a folder below one of them.</summary>
+    public static bool InFolders(string? path, IEnumerable<string> folders)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return false;
+        }
+
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        string full = Path.GetFullPath(path);
+        return folders.Where(f => !string.IsNullOrEmpty(f))
+            .Select(f => Path.TrimEndingDirectorySeparator(Path.GetFullPath(f)) + Path.DirectorySeparatorChar)
+            .Any(f => full.StartsWith(f, comparison));
+    }
+
+    /// <summary>
+    /// Checks every library cover once, for a scan that swapped one out while Animated Film Posters wasn't running,
+    /// or before it put covers back after scans (1.5.1 and older). Returns how many were put back.
+    /// </summary>
+    public async Task<int> KeepCoversAsync(CancellationToken ct)
+    {
+        var ids = _store.Read(s => s.Posters.Values.Where(r => r.Kind == CoverKind).Select(r => r.ItemId).ToList());
+        int count = 0;
+        foreach (var id in ids)
+        {
+            if (await KeepOursAsync(id, ct).ConfigureAwait(false))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
 
     private async Task UsePosterAsync(BaseItem film, string kind, string path, int width, int height, int frames, CancellationToken ct)
     {
